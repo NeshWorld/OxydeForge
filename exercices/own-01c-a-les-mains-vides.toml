@@ -29,44 +29,50 @@ C’est **ça**, voir le *move* : Rust t’empêche de rattraper l’ancien prop
 '''
 
 mission = '''
-Ton code de l’étape 2 est déjà là (A tient, puis B tient). Le bloc **« Le code »** montre ce qui se passe si on **réaffiche A** : l’erreur `E0382`. Lis-la. Puis **ajoute une dernière ligne** qui dit la vérité, sans toucher au lingot : `A n'a plus rien dans les mains`.
+Ton code de l’étape 2 est déjà là (A tient, puis B tient). Le bloc **« Le code »** montre ce qui se passe si on **réaffiche A** : l’erreur `E0382`. Lis-la. Puis, **dans le bloc**, à la place de cette ligne, **ajoute une ligne** qui dit la vérité, sans toucher au lingot : `A n'a plus rien dans les mains`.
 
 Résultat attendu :
 
 ```text
+Le service commence
 A tient : lingot d'acier
 B tient : lingot d'acier
 A n'a plus rien dans les mains
+Fin du service : le lingot est fondu
 ```
 '''
 
 code_casse = '''
 fn main() {
-    let forgeron_a = String::from("lingot d'acier");
-    println!("A tient : {forgeron_a}");
-    let forgeron_b = forgeron_a;
-    println!("B tient : {forgeron_b}");
-    println!("Et A ? {forgeron_a}");
+    println!("Le service commence");
+    {
+        let forgeron_a = String::from("lingot d'acier");
+        println!("A tient : {forgeron_a}");
+        let forgeron_b = forgeron_a;
+        println!("B tient : {forgeron_b}");
+        println!("Et A ? {forgeron_a}");
+    }
+    println!("Fin du service : le lingot est fondu");
 }
 '''
 
 erreur = '''
 error[E0382]: borrow of moved value: `forgeron_a`
- --> main.rs:6:23
+ --> main.rs:8:27
   |
-2 |     let forgeron_a = String::from("lingot d'acier");
-  |         ---------- move occurs because `forgeron_a` has type `String`, which does not implement the `Copy` trait
-3 |     println!("A tient : {forgeron_a}");
-4 |     let forgeron_b = forgeron_a;
-  |                      ---------- value moved here
-5 |     println!("B tient : {forgeron_b}");
-6 |     println!("Et A ? {forgeron_a}");
-  |                       ^^^^^^^^^^ value borrowed here after move
+4 |         let forgeron_a = String::from("lingot d'acier");
+  |             ---------- move occurs because `forgeron_a` has type `String`, which does not implement the `Copy` trait
+5 |         println!("A tient : {forgeron_a}");
+6 |         let forgeron_b = forgeron_a;
+  |                          ---------- value moved here
+7 |         println!("B tient : {forgeron_b}");
+8 |         println!("Et A ? {forgeron_a}");
+  |                           ^^^^^^^^^^ value borrowed here after move
   |
 help: consider cloning the value if the performance cost is acceptable
   |
-4 |     let forgeron_b = forgeron_a.clone();
-  |                                ++++++++
+6 |         let forgeron_b = forgeron_a.clone();
+  |                                    ++++++++
 
 error: aborting due to 1 previous error
 
@@ -76,9 +82,11 @@ For more information about this error, try `rustc --explain E0382`.
 erreur_corrigee = "E0382"
 
 sortie_attendue = '''
+Le service commence
 A tient : lingot d'acier
 B tient : lingot d'acier
 A n'a plus rien dans les mains
+Fin du service : le lingot est fondu
 '''
 
 criteres = ["L'erreur `E0382` a **disparu**", "Le programme affiche le **bon texte**"]
@@ -87,10 +95,14 @@ indices = ["Tu n’as **pas** besoin de réafficher A (c’est justement ça qui
 
 solution = '''
 fn main() {
-    let forgeron_a = String::from("lingot d'acier");
-    println!("A tient : {forgeron_a}");
-    let forgeron_b = forgeron_a;
-    println!("B tient : {forgeron_b}");
-    println!("A n'a plus rien dans les mains");
+    println!("Le service commence");
+    {
+        let forgeron_a = String::from("lingot d'acier");
+        println!("A tient : {forgeron_a}");
+        let forgeron_b = forgeron_a;
+        println!("B tient : {forgeron_b}");
+        println!("A n'a plus rien dans les mains");
+    }
+    println!("Fin du service : le lingot est fondu");
 }
 '''

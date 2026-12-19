@@ -10,7 +10,7 @@
 // est masqué (réglage « zone verte »).
 //
 // But pédagogique : faire SENTIR le déménagement (move) de la propriété.
-//   1 (etape)      → A fabrique un lingot et le tient
+//   1 (etape)      → A tient un lingot pendant son service ; à la } il est fondu (drop)
 //   2 (etape)      → A passe le lingot à B : il CHANGE DE MAINS (move)
 //   3 (lis-erreur) → on redemande son lingot à A : E0382, A a les mains vides
 //
@@ -30,32 +30,46 @@ const ETAPES = [
   {
     slug: 'le-lingot',
     titre: 'Le lingot sort de la forge',
-    notion: 'un seul propriétaire',
+    notion: 'un seul propriétaire, fondu à la }',
     type: 'etape',
     humeur: 'sur-de-lui',
-    kael: 'Nouveau chapitre, nouvelle pièce. Un lingot d’acier, du vrai. Regarde-moi le tenir : il est à moi, rien qu’à moi.',
+    kael: 'Nouveau chapitre, nouvelle pièce. Un lingot d’acier, du vrai. Je le tiens pendant tout mon service. Et après le service ? Euh… bonne question.',
     lecon: [
       'Un **lingot**, dans la forge, ça ne se tient qu’à **une seule paire de mains** à la fois.',
       '',
-      'C’est **exactement** la règle n°1 de Rust : chaque valeur a **un seul propriétaire**.',
+      'C’est la règle n°1 de Rust : chaque valeur a **un seul propriétaire**. Le lingot sera une `String`, le forgeron qui le tient une **variable**.',
       '',
-      'Le lingot sera une `String`. Le forgeron qui le tient sera une **variable**.',
+      '**La règle qui va avec** : quand le propriétaire disparaît, sa valeur est **fondue** avec lui. Rust libère la mémoire **tout seul**, à la `}`.',
+      '',
+      '| Moment | Ce qui se passe |',
+      '|---|---|',
+      '| `let kael = String::from("clé de 12");` | Kael **devient propriétaire** de la clé |',
+      '| … | Kael peut s’en servir |',
+      '| la `}` qui ferme le bloc de `kael` | `kael` **disparaît**, la clé est **fondue** |',
+      '',
+      'Un **bloc** `{ }` peut s’ouvrir **n’importe où** dans une fonction. Ce qui naît dedans meurt à sa `}` :',
       '',
       '```rust',
-      'let kael = String::from("clé de 12");  // Kael fabrique sa clé',
-      'println!("Kael tient : {kael}");',
+      'let x = 1;',
+      '{',
+      '    let y = 2;   // y naît ici',
+      '}                // y disparaît ici, x reste',
       '```',
-      '',
-      '> `{kael}` dans le `println!` affiche ce que Kael tient entre les mains.',
     ],
-    mission: 'Crée le lingot : une `String` « lingot d’acier » tenue par `forgeron_a`. Puis affiche `A tient : …`.',
+    mission:
+      'Le forgeron A ne tient son lingot que **pendant son service**. Affiche `Le service commence`. Puis, **dans un bloc**, crée la `String` « lingot d’acier » tenue par `forgeron_a` et affiche `A tient : …`. Après le bloc, affiche `Fin du service : le lingot est fondu`.\n\n' +
+      '**Bonus** : essaie d’afficher `forgeron_a` **après** la `}`. Rust refuse (`E0425`) : le lingot n’existe plus. Retire ensuite cette ligne.',
     indices: [
-      'Le modèle de la leçon, avec le nom `forgeron_a` et le texte « lingot d’acier ».',
-      'Dans le `println!`, le nom de la variable va entre `{}`.',
+      'Le bloc s’ouvre **après** le premier affichage et se ferme **avant** le dernier.',
+      'Dans le bloc : la création de la `String`, puis son affichage avec le nom de la variable entre `{}`.',
     ],
     solution: `fn main() {
-    let forgeron_a = String::from("lingot d'acier");
-    println!("A tient : {forgeron_a}");
+    println!("Le service commence");
+    {
+        let forgeron_a = String::from("lingot d'acier");
+        println!("A tient : {forgeron_a}");
+    }
+    println!("Fin du service : le lingot est fondu");
 }`,
   },
   {
@@ -81,16 +95,20 @@ const ETAPES = [
       '',
       '> Le lingot est **unique**. Après cette ligne, c’est **B** qui l’a. Et A ? On vérifie juste après… 👀',
     ],
-    mission: 'Garde ton code. **Ajoute** le passage de main : A tend le lingot à B (`let forgeron_b = forgeron_a;`), puis affiche `B tient : …`.',
+    mission: 'Garde ton code. **Dans le bloc**, après l’affichage de A, **ajoute** le passage de main : A tend le lingot à B (`let forgeron_b = forgeron_a;`), puis affiche `B tient : …`.',
     indices: [
       'La ligne du passage de main est écrite dans la mission.',
       'Pour afficher, même modèle que pour A, avec le nouveau propriétaire.',
     ],
     solution: `fn main() {
-    let forgeron_a = String::from("lingot d'acier");
-    println!("A tient : {forgeron_a}");
-    let forgeron_b = forgeron_a;
-    println!("B tient : {forgeron_b}");
+    println!("Le service commence");
+    {
+        let forgeron_a = String::from("lingot d'acier");
+        println!("A tient : {forgeron_a}");
+        let forgeron_b = forgeron_a;
+        println!("B tient : {forgeron_b}");
+    }
+    println!("Fin du service : le lingot est fondu");
 }`,
   },
   {
@@ -119,24 +137,32 @@ const ETAPES = [
       'C’est **ça**, voir le *move* : Rust t’empêche de rattraper l’ancien propriétaire. 🔒',
     ],
     mission:
-      'Ton code de l’étape 2 est déjà là (A tient, puis B tient). Le bloc **« Le code »** montre ce qui se passe si on **réaffiche A** : l’erreur `E0382`. Lis-la. Puis **ajoute une dernière ligne** qui dit la vérité, sans toucher au lingot : `A n\'a plus rien dans les mains`.',
+      'Ton code de l’étape 2 est déjà là (A tient, puis B tient). Le bloc **« Le code »** montre ce qui se passe si on **réaffiche A** : l’erreur `E0382`. Lis-la. Puis, **dans le bloc**, à la place de cette ligne, **ajoute une ligne** qui dit la vérité, sans toucher au lingot : `A n\'a plus rien dans les mains`.',
     code_casse: `fn main() {
-    let forgeron_a = String::from("lingot d'acier");
-    println!("A tient : {forgeron_a}");
-    let forgeron_b = forgeron_a;
-    println!("B tient : {forgeron_b}");
-    println!("Et A ? {forgeron_a}");
+    println!("Le service commence");
+    {
+        let forgeron_a = String::from("lingot d'acier");
+        println!("A tient : {forgeron_a}");
+        let forgeron_b = forgeron_a;
+        println!("B tient : {forgeron_b}");
+        println!("Et A ? {forgeron_a}");
+    }
+    println!("Fin du service : le lingot est fondu");
 }`,
     indices: [
       'Tu n’as **pas** besoin de réafficher A (c’est justement ça qui casse). Ajoute juste une ligne de texte simple.',
       'Un `println!` tout simple, avec le texte de la mission entre guillemets, **sans** `{}`.',
     ],
     solution: `fn main() {
-    let forgeron_a = String::from("lingot d'acier");
-    println!("A tient : {forgeron_a}");
-    let forgeron_b = forgeron_a;
-    println!("B tient : {forgeron_b}");
-    println!("A n'a plus rien dans les mains");
+    println!("Le service commence");
+    {
+        let forgeron_a = String::from("lingot d'acier");
+        println!("A tient : {forgeron_a}");
+        let forgeron_b = forgeron_a;
+        println!("B tient : {forgeron_b}");
+        println!("A n'a plus rien dans les mains");
+    }
+    println!("Fin du service : le lingot est fondu");
 }`,
   },
 ];

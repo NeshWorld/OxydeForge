@@ -1,51 +1,69 @@
 id = "own-01a"
 module = "ownership"
 titre = "Le lingot sort de la forge"
-notion = "un seul propriétaire"
+notion = "un seul propriétaire, fondu à la }"
 type = "etape"
 chaine = "lingot"
 intro = true
 
 # Généré par scripts/generer_lingot.mjs : modifie le générateur, pas ce fichier.
-kael = "Nouveau chapitre, nouvelle pièce. Un lingot d’acier, du vrai. Regarde-moi le tenir : il est à moi, rien qu’à moi."
+kael = "Nouveau chapitre, nouvelle pièce. Un lingot d’acier, du vrai. Je le tiens pendant tout mon service. Et après le service ? Euh… bonne question."
 humeur = "sur-de-lui"
 
 lecon = '''
 Un **lingot**, dans la forge, ça ne se tient qu’à **une seule paire de mains** à la fois.
 
-C’est **exactement** la règle n°1 de Rust : chaque valeur a **un seul propriétaire**.
+C’est la règle n°1 de Rust : chaque valeur a **un seul propriétaire**. Le lingot sera une `String`, le forgeron qui le tient une **variable**.
 
-Le lingot sera une `String`. Le forgeron qui le tient sera une **variable**.
+**La règle qui va avec** : quand le propriétaire disparaît, sa valeur est **fondue** avec lui. Rust libère la mémoire **tout seul**, à la `}`.
+
+| Moment | Ce qui se passe |
+|---|---|
+| `let kael = String::from("clé de 12");` | Kael **devient propriétaire** de la clé |
+| … | Kael peut s’en servir |
+| la `}` qui ferme le bloc de `kael` | `kael` **disparaît**, la clé est **fondue** |
+
+Un **bloc** `{ }` peut s’ouvrir **n’importe où** dans une fonction. Ce qui naît dedans meurt à sa `}` :
 
 ```rust
-let kael = String::from("clé de 12");  // Kael fabrique sa clé
-println!("Kael tient : {kael}");
+let x = 1;
+{
+    let y = 2;   // y naît ici
+}                // y disparaît ici, x reste
 ```
-
-> `{kael}` dans le `println!` affiche ce que Kael tient entre les mains.
 '''
 
 mission = '''
-Crée le lingot : une `String` « lingot d’acier » tenue par `forgeron_a`. Puis affiche `A tient : …`.
+Le forgeron A ne tient son lingot que **pendant son service**. Affiche `Le service commence`. Puis, **dans un bloc**, crée la `String` « lingot d’acier » tenue par `forgeron_a` et affiche `A tient : …`. Après le bloc, affiche `Fin du service : le lingot est fondu`.
+
+**Bonus** : essaie d’afficher `forgeron_a` **après** la `}`. Rust refuse (`E0425`) : le lingot n’existe plus. Retire ensuite cette ligne.
 
 Résultat attendu :
 
 ```text
+Le service commence
 A tient : lingot d'acier
+Fin du service : le lingot est fondu
 ```
 '''
 
 sortie_attendue = '''
+Le service commence
 A tient : lingot d'acier
+Fin du service : le lingot est fondu
 '''
 
 criteres = ["Le programme **compile**", "Il affiche le **bon texte**"]
 
-indices = ["Le modèle de la leçon, avec le nom `forgeron_a` et le texte « lingot d’acier ».", "Dans le `println!`, le nom de la variable va entre `{}`."]
+indices = ["Le bloc s’ouvre **après** le premier affichage et se ferme **avant** le dernier.", "Dans le bloc : la création de la `String`, puis son affichage avec le nom de la variable entre `{}`."]
 
 solution = '''
 fn main() {
-    let forgeron_a = String::from("lingot d'acier");
-    println!("A tient : {forgeron_a}");
+    println!("Le service commence");
+    {
+        let forgeron_a = String::from("lingot d'acier");
+        println!("A tient : {forgeron_a}");
+    }
+    println!("Fin du service : le lingot est fondu");
 }
 '''

@@ -28,19 +28,23 @@ println!("L’apprenti tient : {apprenti}");
 '''
 
 mission = '''
-Garde ton code. **Ajoute** le passage de main : A tend le lingot à B (`let forgeron_b = forgeron_a;`), puis affiche `B tient : …`.
+Garde ton code. **Dans le bloc**, après l’affichage de A, **ajoute** le passage de main : A tend le lingot à B (`let forgeron_b = forgeron_a;`), puis affiche `B tient : …`.
 
 Résultat attendu :
 
 ```text
+Le service commence
 A tient : lingot d'acier
 B tient : lingot d'acier
+Fin du service : le lingot est fondu
 ```
 '''
 
 sortie_attendue = '''
+Le service commence
 A tient : lingot d'acier
 B tient : lingot d'acier
+Fin du service : le lingot est fondu
 '''
 
 criteres = ["Le programme **compile**", "Il affiche le **bon texte**"]
@@ -49,9 +53,13 @@ indices = ["La ligne du passage de main est écrite dans la mission.", "Pour aff
 
 solution = '''
 fn main() {
-    let forgeron_a = String::from("lingot d'acier");
-    println!("A tient : {forgeron_a}");
-    let forgeron_b = forgeron_a;
-    println!("B tient : {forgeron_b}");
+    println!("Le service commence");
+    {
+        let forgeron_a = String::from("lingot d'acier");
+        println!("A tient : {forgeron_a}");
+        let forgeron_b = forgeron_a;
+        println!("B tient : {forgeron_b}");
+    }
+    println!("Fin du service : le lingot est fondu");
 }
 '''
